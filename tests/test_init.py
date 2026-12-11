@@ -141,7 +141,12 @@ async def test_tracker_health_repairs_and_stale_device_cleanup(
 
         # Active device cannot be manually removed while configured
         dev_reg = dr.async_get(hass)
-        dev1 = dev_reg.async_get_device(identifiers={(DOMAIN, f"{entry.entry_id}_{SAMPLE_IMEI_1}")})
+        devices_by_ident = {
+            ident: d
+            for d in dr.async_entries_for_config_entry(dev_reg, entry.entry_id)
+            for ident in d.identifiers
+        }
+        dev1 = devices_by_ident.get((DOMAIN, f"{entry.entry_id}_{SAMPLE_IMEI_1}"))
         assert dev1 is not None
         assert await async_remove_config_entry_device(hass, entry, dev1) is False
 
@@ -167,5 +172,10 @@ async def test_tracker_health_repairs_and_stale_device_cleanup(
         await hass.config_entries.async_reload(entry.entry_id)
         await hass.async_block_till_done()
 
-        assert dev_reg.async_get_device(identifiers={(DOMAIN, f"{entry.entry_id}_{SAMPLE_IMEI_2}")}) is None
-        assert dev_reg.async_get_device(identifiers={(DOMAIN, f"{entry.entry_id}_{SAMPLE_IMEI_1}")}) is not None
+        remaining_idents = {
+            ident
+            for d in dr.async_entries_for_config_entry(dev_reg, entry.entry_id)
+            for ident in d.identifiers
+        }
+        assert (DOMAIN, f"{entry.entry_id}_{SAMPLE_IMEI_2}") not in remaining_idents
+        assert (DOMAIN, f"{entry.entry_id}_{SAMPLE_IMEI_1}") in remaining_idents
