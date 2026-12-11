@@ -29,7 +29,8 @@
       "permission_denied": "Open API permission denied. Ask your GPS tracker supplier to enable Protrack Open API access.",
       "account_blocked": "This Protrack account is blocked.",
       "cannot_connect": "Unable to connect to Protrack or the API returned an error.",
-      "select_devices": "Select at least one tracker."
+      "select_devices": "Select at least one tracker.",
+      "unknown": "Unexpected error occurred."
     },
     "abort": {
       "already_configured": "Account is already configured.",
@@ -41,15 +42,27 @@
     "step": {
       "init": {
         "title": "Protrack GPS options",
-        "description": "Configure polling interval and tracked devices.",
+        "description": "Select the GPS trackers to monitor.",
         "data": {
-          "scan_interval": "Polling interval (seconds)",
           "devices": "GPS trackers"
         }
       }
     },
     "error": {
+      "invalid_auth": "Invalid account or password.",
+      "permission_denied": "Open API permission denied. Ask your GPS tracker supplier to enable Protrack Open API access.",
+      "account_blocked": "This Protrack account is blocked.",
       "select_devices": "Select at least one tracker."
+    }
+  },
+  "issues": {
+    "tracker_expired": {
+      "title": "Protrack GPS tracker expired ({device})",
+      "description": "Tracker **{device}** (…{imei_last4}) is reported as expired by Protrack 365. Live telemetry is paused until its service subscription is renewed."
+    },
+    "tracker_blocked": {
+      "title": "Protrack GPS tracker blocked ({device})",
+      "description": "Tracker **{device}** (…{imei_last4}) is currently blocked by Protrack 365. Contact your GPS tracker supplier to restore access."
     }
   },
   "entity": {

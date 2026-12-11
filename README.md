@@ -1,4 +1,4 @@
-![Protrack GPS](custom_components/protrack_gps/brand/logo.png)
+![Protrack GPS](custom_components/protrack_gps/brand/logo@2x.png)
 
 [![GitHub Repo stars](https://img.shields.io/github/stars/zubir2k/homeassistant-protrackgps?style=social)](https://github.com/zubir2k/homeassistant-protrackgps/stargazers)
 [![hacs_badge](https://img.shields.io/badge/HACS-Integration-41BDF5.svg)](https://github.com/hacs/integration)
@@ -16,15 +16,15 @@ Track your vehicles and GPS devices from **Protrack 365** directly inside Home A
 
 ## Features
 
-- **Device Tracker (`device_tracker`)**: Live GPS coordinates (`latitude`, `longitude`), `course`, `gps_fix_time`, and `gps_status` attributes with native Home Assistant Map & Person integration.
+- **Device Tracker (`device_tracker`)**: Live GPS coordinates (`latitude`, `longitude`), `course`, `gps_fix_time`, and `gps_status` attributes with native Home Assistant Map & Person integration (polled every 2 minutes).
 - **Telemetry Sensors (`sensor`)**:
   - Speed (`km/h`), Total Mileage (`km`), Daily Mileage (`km`), Temperature (`°C`), Fuel (`L`)
   - Diagnostics: GPS Status, GPS Battery (`%`), External Voltage (`V`), Last Communication, Last GPS Fix
 - **Binary Sensors (`binary_sensor`)**:
   - Ignition (`accstatus`), Door (`doorstatus`), Fuel Supply (`oilpowerstatus`), Defence / Armed (`defencestatus`)
   - Diagnostics: GPS Online (`online`), Charging (`chargestatus`)
-- **Configurable Options**: Adjust polling interval (`30s`–`3600s`, default `120s`) and add/remove tracked devices from the UI without re-adding the integration.
-- **Reauthentication & Diagnostics**: Automatic reauth prompt if credentials change, plus PII/IMEI-redacted diagnostics export.
+- **Tracker Management**: Add or remove tracked devices anytime from **Configure** without re-adding the integration (unchecked devices are cleaned up automatically).
+- **Reauthentication, Repairs & Diagnostics**: Automatic reauth prompt on credential errors, Integration Health Repair alerts for expired/blocked trackers, plus PII/IMEI-redacted diagnostics export.
 - **Multilingual**: Full English (`en`) and Bahasa Melayu (`ms`) UI and entity translations.
 
 ## Installation
@@ -56,11 +56,11 @@ Track your vehicles and GPS devices from **Protrack 365** directly inside Home A
 
 ```yaml
 alias: Notify when vehicle ignition turns on
-trigger:
-  - platform: state
+triggers:
+  - trigger: state
     entity_id: binary_sensor.my_car_ignition
     to: "on"
-action:
+actions:
   - action: notify.mobile_app_phone
     data:
       title: "Vehicle Started"

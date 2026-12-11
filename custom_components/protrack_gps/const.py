@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from homeassistant.const import Platform
 
 DOMAIN = "protrack_gps"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -16,11 +18,8 @@ PLATFORMS: list[Platform] = [
 CONF_ACCOUNT = "account"
 CONF_PASSWORD_HASH = "password_hash"
 CONF_DEVICES = "devices"
-CONF_SCAN_INTERVAL = "scan_interval"
 
-DEFAULT_SCAN_INTERVAL = 120
-MIN_SCAN_INTERVAL = 30
-MAX_SCAN_INTERVAL = 3600
+UPDATE_INTERVAL = timedelta(seconds=120)
 
 STATUS_NEVER_ONLINE = 1
 STATUS_NORMAL = 2

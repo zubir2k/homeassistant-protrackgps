@@ -8,9 +8,11 @@ from homeassistant.components.device_tracker import SourceType, TrackerEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import ProtrackConfigEntry, ProtrackCoordinator
 from .const import STATUS_MAP
+from .coordinator import ProtrackConfigEntry, ProtrackCoordinator
 from .entity import ProtrackEntity, number, timestamp
+
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
@@ -29,6 +31,7 @@ class ProtrackTracker(ProtrackEntity, TrackerEntity):
     """Representation of a Protrack GPS tracker."""
 
     _attr_source_type = SourceType.GPS
+    _unrecorded_attributes = frozenset({"gps_fix_time"})
 
     def __init__(
         self,

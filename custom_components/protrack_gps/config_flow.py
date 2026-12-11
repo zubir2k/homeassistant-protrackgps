@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+import logging
 from typing import Any
 
 import voluptuous as vol
@@ -23,12 +24,10 @@ from .const import (
     CONF_ACCOUNT,
     CONF_DEVICES,
     CONF_PASSWORD_HASH,
-    CONF_SCAN_INTERVAL,
-    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
-    MAX_SCAN_INTERVAL,
-    MIN_SCAN_INTERVAL,
 )
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def _map_api_error(err: APIError) -> str:
@@ -84,6 +83,9 @@ class ProtrackConfigFlow(ConfigFlow, domain=DOMAIN):
                 devices = await client.devices()
             except APIError as err:
                 errors["base"] = _map_api_error(err)
+            except Exception:  # noqa: BLE001
+                _LOGGER.exception("Unexpected error connecting to Protrack GPS")
+                errors["base"] = "unknown"
             else:
                 if not devices:
                     return self.async_abort(reason="no_devices")
@@ -165,6 +167,9 @@ class ProtrackConfigFlow(ConfigFlow, domain=DOMAIN):
                 await client.devices()
             except APIError as err:
                 errors["base"] = _map_api_error(err)
+            except Exception:  # noqa: BLE001
+                _LOGGER.exception("Unexpected error during Protrack GPS reauth")
+                errors["base"] = "unknown"
             else:
                 return self.async_update_reload_and_abort(
                     reauth_entry,
@@ -199,7 +204,7 @@ class ProtrackOptionsFlow(OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Manage polling interval and tracked devices."""
+        """Manage tracked devices."""
         errors: dict[str, str] = {}
         current_devices: dict[str, dict[str, str]] = dict(
             self.config_entry.data.get(CONF_DEVICES, {})
@@ -214,11 +219,14 @@ class ProtrackOptionsFlow(OptionsFlow):
         try:
             fetched = await client.devices()
             if fetched:
-                available_devices = fetched
-        except APIError:
-            pass
+                available_devices.update(fetched)
+        except APIError as err:
+            if err.is_auth_error:
+                errors["base"] = _map_api_error(err)
+            else:
+                _LOGGER.debug("Could not refresh tracker list in options flow: %s", err)
 
-        if user_input is not None:
+        if user_input is not None and not errors:
             selected_ids = user_input.get(CONF_DEVICES, [])
             if not selected_ids or not all(
                 imei in available_devices for imei in selected_ids
@@ -232,16 +240,8 @@ class ProtrackOptionsFlow(OptionsFlow):
                 self.hass.config_entries.async_update_entry(
                     self.config_entry, data=new_data
                 )
-                return self.async_create_entry(
-                    title="",
-                    data={
-                        CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL]),
-                    },
-                )
+                return self.async_create_entry(title="", data={})
 
-        current_interval = self.config_entry.options.get(
-            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
-        )
         default_selected = [
             imei for imei in current_devices if imei in available_devices
         ]
@@ -250,17 +250,6 @@ class ProtrackOptionsFlow(OptionsFlow):
             step_id="init",
             data_schema=vol.Schema(
                 {
-                    vol.Required(
-                        CONF_SCAN_INTERVAL, default=current_interval
-                    ): selector.NumberSelector(
-                        selector.NumberSelectorConfig(
-                            min=MIN_SCAN_INTERVAL,
-                            max=MAX_SCAN_INTERVAL,
-                            step=10,
-                            unit_of_measurement="s",
-                            mode=selector.NumberSelectorMode.BOX,
-                        )
-                    ),
                     vol.Required(
                         CONF_DEVICES, default=default_selected
                     ): selector.SelectSelector(

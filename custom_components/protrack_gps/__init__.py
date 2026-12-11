@@ -2,68 +2,55 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
-import logging
-from typing import Any
-
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-
-from .api import APIError, ProtrackClient
-from .const import (
-    CONF_ACCOUNT,
-    CONF_DEVICES,
-    CONF_PASSWORD_HASH,
-    CONF_SCAN_INTERVAL,
-    DEFAULT_SCAN_INTERVAL,
-    DOMAIN,
-    PLATFORMS,
+from homeassistant.helpers import (
+    config_validation as cv,
+    device_registry as dr,
+    issue_registry as ir,
 )
 
-_LOGGER = logging.getLogger(__name__)
+from .const import CONF_DEVICES, DOMAIN, PLATFORMS
+from .coordinator import ProtrackConfigEntry, ProtrackCoordinator
 
-type ProtrackConfigEntry = ConfigEntry[ProtrackCoordinator]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+__all__ = [
+    "CONFIG_SCHEMA",
+    "ProtrackConfigEntry",
+    "ProtrackCoordinator",
+    "async_remove_config_entry_device",
+    "async_setup_entry",
+    "async_unload_entry",
+]
 
 
-class ProtrackCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
-    """Coordinator for polling Protrack GPS tracking data."""
-
-    config_entry: ProtrackConfigEntry
-
-    def __init__(self, hass: HomeAssistant, entry: ProtrackConfigEntry) -> None:
-        """Initialize the coordinator."""
-        scan_interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
-        super().__init__(
-            hass,
-            _LOGGER,
-            name=DOMAIN,
-            update_interval=timedelta(seconds=scan_interval),
-            config_entry=entry,
-        )
-        self.client = ProtrackClient(
-            async_get_clientsession(hass),
-            entry.data[CONF_ACCOUNT],
-            entry.data[CONF_PASSWORD_HASH],
-        )
-        self.devices: dict[str, dict[str, str]] = entry.data[CONF_DEVICES]
-
-    async def _async_update_data(self) -> dict[str, dict[str, Any]]:
-        """Fetch latest telemetry for configured trackers."""
-        if not self.devices:
-            return {}
-        try:
-            return await self.client.track(list(self.devices))
-        except APIError as err:
-            if err.is_auth_error:
-                raise ConfigEntryAuthFailed(str(err)) from err
-            raise UpdateFailed(str(err)) from None
+def _cleanup_stale_devices_and_repairs(
+    hass: HomeAssistant, entry: ProtrackConfigEntry
+) -> None:
+    """Remove Device Registry entries and repairs for trackers no longer selected."""
+    configured = set(entry.data.get(CONF_DEVICES, {}))
+    dev_reg = dr.async_get(hass)
+    for device in dr.async_entries_for_config_entry(dev_reg, entry.entry_id):
+        prefix = f"{entry.entry_id}_"
+        imeis = [
+            ident[1].removeprefix(prefix)
+            for ident in device.identifiers
+            if ident[0] == DOMAIN and ident[1].startswith(prefix)
+        ]
+        if imeis and all(imei not in configured for imei in imeis):
+            dev_reg.async_remove_device(device.id)
+            for imei in imeis:
+                ir.async_delete_issue(
+                    hass, DOMAIN, f"tracker_expired_{entry.entry_id}_{imei}"
+                )
+                ir.async_delete_issue(
+                    hass, DOMAIN, f"tracker_blocked_{entry.entry_id}_{imei}"
+                )
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ProtrackConfigEntry) -> bool:
     """Set up Protrack GPS from a config entry."""
+    _cleanup_stale_devices_and_repairs(hass, entry)
     coordinator = ProtrackCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
@@ -82,3 +69,19 @@ async def _async_update_listener(
 async def async_unload_entry(hass: HomeAssistant, entry: ProtrackConfigEntry) -> bool:
     """Unload a Protrack GPS config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant,
+    config_entry: ProtrackConfigEntry,
+    device_entry: dr.DeviceEntry,
+) -> bool:
+    """Allow manual removal of devices that are no longer configured."""
+    configured = set(config_entry.data.get(CONF_DEVICES, {}))
+    prefix = f"{config_entry.entry_id}_"
+    return not any(
+        ident[0] == DOMAIN
+        and ident[1].startswith(prefix)
+        and ident[1].removeprefix(prefix) in configured
+        for ident in device_entry.identifiers
+    )

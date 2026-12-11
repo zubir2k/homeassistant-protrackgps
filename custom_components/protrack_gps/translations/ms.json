@@ -29,7 +29,8 @@
       "permission_denied": "Akses Open API ditolak. Minta pembekal penjejak GPS anda aktifkan Protrack Open API.",
       "account_blocked": "Akaun Protrack ini telah disekat.",
       "cannot_connect": "Tidak dapat menyambung ke Protrack atau API mengembalikan ralat.",
-      "select_devices": "Pilih sekurang-kurangnya satu penjejak."
+      "select_devices": "Pilih sekurang-kurangnya satu penjejak.",
+      "unknown": "Ralat tidak dijangka berlaku."
     },
     "abort": {
       "already_configured": "Akaun sudah dikonfigurasi.",
@@ -41,15 +42,27 @@
     "step": {
       "init": {
         "title": "Pilihan Protrack GPS",
-        "description": "Tetapkan sela masa undian dan peranti yang dipantau.",
+        "description": "Pilih penjejak GPS yang ingin dipantau.",
         "data": {
-          "scan_interval": "Sela masa undian (saat)",
           "devices": "Penjejak GPS"
         }
       }
     },
     "error": {
+      "invalid_auth": "Akaun atau kata laluan tidak sah.",
+      "permission_denied": "Akses Open API ditolak. Minta pembekal penjejak GPS anda aktifkan Protrack Open API.",
+      "account_blocked": "Akaun Protrack ini telah disekat.",
       "select_devices": "Pilih sekurang-kurangnya satu penjejak."
+    }
+  },
+  "issues": {
+    "tracker_expired": {
+      "title": "Penjejak Protrack GPS tamat tempoh ({device})",
+      "description": "Penjejak **{device}** (…{imei_last4}) dilaporkan tamat tempoh oleh Protrack 365. Telemetri langsung dijeda sehingga langganan perkhidmatan diperbaharui."
+    },
+    "tracker_blocked": {
+      "title": "Penjejak Protrack GPS disekat ({device})",
+      "description": "Penjejak **{device}** (…{imei_last4}) sedang disekat oleh Protrack 365. Hubungi pembekal penjejak GPS anda untuk memulihkan akses."
     }
   },
   "entity": {

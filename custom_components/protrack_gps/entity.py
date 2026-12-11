@@ -9,8 +9,8 @@ from typing import Any
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from . import ProtrackConfigEntry, ProtrackCoordinator
 from .const import DOMAIN
+from .coordinator import ProtrackConfigEntry, ProtrackCoordinator
 
 _MIN_EPOCH = 946684800  # 2000-01-01T00:00:00Z
 

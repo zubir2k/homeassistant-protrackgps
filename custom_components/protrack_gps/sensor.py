@@ -24,9 +24,11 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import ProtrackConfigEntry, ProtrackCoordinator
 from .const import STATUS_MAP, STATUS_NORMAL
+from .coordinator import ProtrackConfigEntry, ProtrackCoordinator
 from .entity import ProtrackEntity, number, timestamp
+
+PARALLEL_UPDATES = 0
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -108,7 +110,7 @@ SENSORS: tuple[ProtrackSensorDescription, ...] = (
         key="fuel",
         translation_key="fuel",
         native_unit_of_measurement=UnitOfVolume.LITERS,
-        device_class=SensorDeviceClass.VOLUME,
+        device_class=SensorDeviceClass.VOLUME_STORAGE,
         state_class=SensorStateClass.MEASUREMENT,
         live=True,
     ),

@@ -1,0 +1,67 @@
+{
+  "entity": {
+    "device_tracker": {
+      "location": {
+        "default": "mdi:car-connected"
+      }
+    },
+    "sensor": {
+      "datastatus": {
+        "default": "mdi:satellite-variant"
+      },
+      "speed": {
+        "default": "mdi:speedometer"
+      },
+      "battery": {
+        "default": "mdi:battery"
+      },
+      "externalpower": {
+        "default": "mdi:car-battery"
+      },
+      "mileage": {
+        "default": "mdi:counter"
+      },
+      "todaymileage": {
+        "default": "mdi:map-marker-distance"
+      },
+      "hearttime": {
+        "default": "mdi:clock-check-outline"
+      },
+      "gpstime": {
+        "default": "mdi:crosshairs-gps"
+      },
+      "temperature": {
+        "default": "mdi:thermometer"
+      },
+      "fuel": {
+        "default": "mdi:gas-station"
+      }
+    },
+    "binary_sensor": {
+      "ignition": {
+        "default": "mdi:engine-off",
+        "state": {
+          "on": "mdi:engine"
+        }
+      },
+      "gps_online": {
+        "default": "mdi:satellite-uplink"
+      },
+      "door": {
+        "default": "mdi:car-door"
+      },
+      "charging": {
+        "default": "mdi:battery-charging"
+      },
+      "fuel_supply": {
+        "default": "mdi:fuel"
+      },
+      "defence": {
+        "default": "mdi:shield-off-outline",
+        "state": {
+          "on": "mdi:shield-car"
+        }
+      }
+    }
+  }
+}
