@@ -1,0 +1,121 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Protrack GPS account",
+        "description": "Connect using your Protrack Open API-enabled account. Ask your GPS tracker supplier to enable Open API access if needed.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
+      "select": {
+        "title": "Choose GPS trackers",
+        "description": "Select the trackers you want to monitor in Home Assistant.",
+        "data": {
+          "devices": "GPS trackers"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Protrack GPS",
+        "description": "Enter the updated password for Protrack account {account}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid account or password.",
+      "permission_denied": "Open API permission denied. Ask your GPS tracker supplier to enable Protrack Open API access.",
+      "account_blocked": "This Protrack account is blocked.",
+      "cannot_connect": "Unable to connect to Protrack or the API returned an error.",
+      "select_devices": "Select at least one tracker."
+    },
+    "abort": {
+      "already_configured": "Account is already configured.",
+      "no_devices": "No trackers found in this account.",
+      "reauth_successful": "Reauthentication was successful."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Protrack GPS options",
+        "description": "Configure polling interval and tracked devices.",
+        "data": {
+          "scan_interval": "Polling interval (seconds)",
+          "devices": "GPS trackers"
+        }
+      }
+    },
+    "error": {
+      "select_devices": "Select at least one tracker."
+    }
+  },
+  "entity": {
+    "device_tracker": {
+      "location": {
+        "name": "Location"
+      }
+    },
+    "sensor": {
+      "datastatus": {
+        "name": "GPS status",
+        "state": {
+          "never_online": "Never online",
+          "normal": "Normal",
+          "expired": "Expired",
+          "offline": "Offline",
+          "blocked": "Blocked"
+        }
+      },
+      "speed": {
+        "name": "Speed"
+      },
+      "battery": {
+        "name": "GPS battery"
+      },
+      "externalpower": {
+        "name": "External voltage"
+      },
+      "mileage": {
+        "name": "Total mileage"
+      },
+      "todaymileage": {
+        "name": "Daily mileage"
+      },
+      "hearttime": {
+        "name": "Last communication"
+      },
+      "gpstime": {
+        "name": "Last GPS fix"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "fuel": {
+        "name": "Fuel"
+      }
+    },
+    "binary_sensor": {
+      "ignition": {
+        "name": "Ignition"
+      },
+      "gps_online": {
+        "name": "GPS online"
+      },
+      "door": {
+        "name": "Door"
+      },
+      "charging": {
+        "name": "Charging"
+      },
+      "fuel_supply": {
+        "name": "Fuel supply"
+      },
+      "defence": {
+        "name": "Defence"
+      }
+    }
+  }
+}

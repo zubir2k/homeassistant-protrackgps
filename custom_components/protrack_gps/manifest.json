@@ -1,0 +1,14 @@
+{
+  "domain": "protrack_gps",
+  "name": "Protrack GPS",
+  "categories": ["presence_location.trackers"],
+  "codeowners": ["@wnas86", "@zubir2k"],
+  "config_flow": true,
+  "documentation": "https://github.com/zubir2k/homeassistant-protrackgps",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/zubir2k/homeassistant-protrackgps/issues",
+  "loggers": ["custom_components.protrack_gps"],
+  "requirements": [],
+  "version": "0.2.0"
+}

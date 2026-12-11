@@ -1,0 +1,121 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Akaun Protrack GPS",
+        "description": "Sambung menggunakan akaun Protrack Open API anda. Minta pembekal penjejak GPS anda aktifkan akses Open API jika diperlukan.",
+        "data": {
+          "username": "Nama pengguna",
+          "password": "Kata laluan"
+        }
+      },
+      "select": {
+        "title": "Pilih penjejak GPS",
+        "description": "Pilih penjejak yang ingin dipantau dalam Home Assistant.",
+        "data": {
+          "devices": "Penjejak GPS"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sahkan semula Protrack GPS",
+        "description": "Masukkan kata laluan terkini untuk akaun Protrack {account}.",
+        "data": {
+          "password": "Kata laluan"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Akaun atau kata laluan tidak sah.",
+      "permission_denied": "Akses Open API ditolak. Minta pembekal penjejak GPS anda aktifkan Protrack Open API.",
+      "account_blocked": "Akaun Protrack ini telah disekat.",
+      "cannot_connect": "Tidak dapat menyambung ke Protrack atau API mengembalikan ralat.",
+      "select_devices": "Pilih sekurang-kurangnya satu penjejak."
+    },
+    "abort": {
+      "already_configured": "Akaun sudah dikonfigurasi.",
+      "no_devices": "Tiada penjejak ditemui dalam akaun ini.",
+      "reauth_successful": "Pengesahan semula berjaya."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Pilihan Protrack GPS",
+        "description": "Tetapkan sela masa undian dan peranti yang dipantau.",
+        "data": {
+          "scan_interval": "Sela masa undian (saat)",
+          "devices": "Penjejak GPS"
+        }
+      }
+    },
+    "error": {
+      "select_devices": "Pilih sekurang-kurangnya satu penjejak."
+    }
+  },
+  "entity": {
+    "device_tracker": {
+      "location": {
+        "name": "Lokasi"
+      }
+    },
+    "sensor": {
+      "datastatus": {
+        "name": "Status GPS",
+        "state": {
+          "never_online": "Tidak pernah dalam talian",
+          "normal": "Normal",
+          "expired": "Tamat tempoh",
+          "offline": "Luar talian",
+          "blocked": "Disekat"
+        }
+      },
+      "speed": {
+        "name": "Kelajuan"
+      },
+      "battery": {
+        "name": "Bateri GPS"
+      },
+      "externalpower": {
+        "name": "Voltan luaran"
+      },
+      "mileage": {
+        "name": "Jumlah perbatuan"
+      },
+      "todaymileage": {
+        "name": "Perbatuan harian"
+      },
+      "hearttime": {
+        "name": "Komunikasi terakhir"
+      },
+      "gpstime": {
+        "name": "Kedudukan GPS terakhir"
+      },
+      "temperature": {
+        "name": "Suhu"
+      },
+      "fuel": {
+        "name": "Bahan api"
+      }
+    },
+    "binary_sensor": {
+      "ignition": {
+        "name": "Enjin"
+      },
+      "gps_online": {
+        "name": "GPS dalam talian"
+      },
+      "door": {
+        "name": "Pintu"
+      },
+      "charging": {
+        "name": "Mengecas"
+      },
+      "fuel_supply": {
+        "name": "Bekalan bahan api"
+      },
+      "defence": {
+        "name": "Mod kawalan"
+      }
+    }
+  }
+}
