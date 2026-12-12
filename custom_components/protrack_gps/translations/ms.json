@@ -53,11 +53,11 @@
     }
   },
   "issues": {
-    "device_expired": {
+    "tracker_expired": {
       "title": "Penjejak Protrack {name} ({imei_tail}) telah tamat tempoh",
       "description": "Protrack melaporkan bahawa langganan platform penjejak {name} (…{imei_tail}) telah tamat tempoh. Perbaharui langganan dengan pembekal anda untuk menyambung semula penjejakan langsung."
     },
-    "device_blocked": {
+    "tracker_blocked": {
       "title": "Penjejak Protrack {name} ({imei_tail}) telah disekat",
       "description": "Protrack melaporkan bahawa penjejak {name} (…{imei_tail}) sedang disekat. Hubungi pembekal penjejak GPS anda untuk bantuan."
     }

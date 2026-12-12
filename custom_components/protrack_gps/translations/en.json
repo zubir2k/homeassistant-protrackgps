@@ -53,11 +53,11 @@
     }
   },
   "issues": {
-    "device_expired": {
+    "tracker_expired": {
       "title": "Protrack tracker {name} ({imei_tail}) is expired",
       "description": "Protrack reports that tracker {name} (…{imei_tail}) has an expired platform subscription. Renew the subscription with your supplier to resume live tracking."
     },
-    "device_blocked": {
+    "tracker_blocked": {
       "title": "Protrack tracker {name} ({imei_tail}) is blocked",
       "description": "Protrack reports that tracker {name} (…{imei_tail}) is currently blocked. Contact your GPS tracker supplier for assistance."
     }

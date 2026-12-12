@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import ProtrackConfigEntry, ProtrackCoordinator
+from .coordinator import ProtrackConfigEntry, ProtrackCoordinator
 from .api import APIError
 from .const import CMD_LOCK_DOOR, CMD_UNLOCK_DOOR, STATUS_NORMAL
 from .entity import ProtrackEntity, number

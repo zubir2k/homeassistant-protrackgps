@@ -25,7 +25,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import ProtrackConfigEntry, ProtrackCoordinator
+from .coordinator import ProtrackConfigEntry, ProtrackCoordinator
 from .const import STATUS_MAP, STATUS_NORMAL
 from .entity import ProtrackEntity, number, timestamp
 

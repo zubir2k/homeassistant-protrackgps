@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+import inspect
 import logging
+import time
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -17,10 +20,11 @@ from .const import (
     CONF_ACCOUNT,
     CONF_DEVICES,
     CONF_PASSWORD_HASH,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     STATUS_BLOCKED,
     STATUS_EXPIRED,
-    UPDATE_INTERVAL,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -29,17 +33,18 @@ type ProtrackConfigEntry = ConfigEntry[ProtrackCoordinator]
 
 
 class ProtrackCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
-    """Coordinator for polling Protrack GPS tracking data."""
+    """Coordinator for polling Protrack GPS tracking data and alarms."""
 
     config_entry: ProtrackConfigEntry
 
     def __init__(self, hass: HomeAssistant, entry: ProtrackConfigEntry) -> None:
         """Initialize the coordinator."""
+        scan_interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
         super().__init__(
             hass,
             _LOGGER,
             name=DOMAIN,
-            update_interval=UPDATE_INTERVAL,
+            update_interval=timedelta(seconds=scan_interval),
             config_entry=entry,
         )
         self.client = ProtrackClient(
@@ -48,23 +53,16 @@ class ProtrackCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
             entry.data[CONF_PASSWORD_HASH],
         )
         self.devices: dict[str, dict[str, str]] = entry.data[CONF_DEVICES]
+        self._last_alarm_ts: int | None = None
+        self.latest_alarms: dict[str, list[dict[str, Any]]] = {}
 
-    def _sync_tracker_repairs(self, data: dict[str, dict[str, Any]]) -> None:
-        """Create or clear Integration Health repairs for expired or blocked trackers."""
+    def _sync_repairs(self, data: dict[str, dict[str, Any]]) -> None:
+        """Create or clear Repairs issues for expired or blocked trackers."""
         for imei, info in self.devices.items():
             row = data.get(imei, {})
-            raw_status = row.get("datastatus")
-            try:
-                status = int(float(raw_status)) if raw_status is not None else None
-            except (TypeError, ValueError):
-                status = None
-
+            status = row.get("datastatus")
             expired_id = f"tracker_expired_{self.config_entry.entry_id}_{imei}"
             blocked_id = f"tracker_blocked_{self.config_entry.entry_id}_{imei}"
-            placeholders = {
-                "device": info.get("name") or "GPS tracker",
-                "imei_last4": imei[-4:],
-            }
 
             if status == STATUS_EXPIRED:
                 ir.async_create_issue(
@@ -72,10 +70,12 @@ class ProtrackCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                     DOMAIN,
                     expired_id,
                     is_fixable=False,
-                    is_persistent=False,
                     severity=ir.IssueSeverity.WARNING,
                     translation_key="tracker_expired",
-                    translation_placeholders=placeholders,
+                    translation_placeholders={
+                        "name": info["name"],
+                        "imei_tail": imei[-4:],
+                    },
                 )
             else:
                 ir.async_delete_issue(self.hass, DOMAIN, expired_id)
@@ -86,16 +86,50 @@ class ProtrackCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                     DOMAIN,
                     blocked_id,
                     is_fixable=False,
-                    is_persistent=False,
                     severity=ir.IssueSeverity.WARNING,
                     translation_key="tracker_blocked",
-                    translation_placeholders=placeholders,
+                    translation_placeholders={
+                        "name": info["name"],
+                        "imei_tail": imei[-4:],
+                    },
                 )
             else:
                 ir.async_delete_issue(self.hass, DOMAIN, blocked_id)
 
+    async def _poll_alarms(self) -> dict[str, list[dict[str, Any]]]:
+        """Poll new alarm events since the previous refresh."""
+        now = int(time.time())
+        if self._last_alarm_ts is None:
+            self._last_alarm_ts = now
+            return {}
+
+        begin = self._last_alarm_ts + 1
+        if begin > now:
+            return {}
+
+        alarms_by_imei: dict[str, list[dict[str, Any]]] = {}
+        max_seen = self._last_alarm_ts
+        for imei in self.devices:
+            try:
+                res = self.client.alarms(imei, begin, now)
+                rows = await res if inspect.isawaitable(res) else []
+            except APIError as err:
+                if err.is_auth_error:
+                    raise ConfigEntryAuthFailed(str(err)) from err
+                _LOGGER.debug("Skipping alarm poll for …%s: %s", imei[-4:], err)
+                continue
+            if isinstance(rows, list) and rows:
+                rows.sort(key=lambda r: int(r.get("gpstime") or r.get("systemtime") or 0))
+                alarms_by_imei[imei] = rows
+                for row in rows:
+                    ts = int(row.get("systemtime") or row.get("gpstime") or 0)
+                    if ts > max_seen:
+                        max_seen = ts
+        self._last_alarm_ts = max(max_seen, now)
+        return alarms_by_imei
+
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
-        """Fetch latest telemetry for configured trackers."""
+        """Fetch latest telemetry and alarms for configured trackers."""
         if not self.devices:
             return {}
         try:
@@ -105,5 +139,6 @@ class ProtrackCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
                 raise ConfigEntryAuthFailed(str(err)) from err
             raise UpdateFailed(str(err)) from None
 
-        self._sync_tracker_repairs(data)
+        self._sync_repairs(data)
+        self.latest_alarms = await self._poll_alarms()
         return data

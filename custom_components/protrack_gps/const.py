@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 from homeassistant.const import Platform
 
 DOMAIN = "protrack_gps"
@@ -22,6 +24,7 @@ CONF_DEVICES = "devices"
 CONF_SCAN_INTERVAL = "scan_interval"
 
 DEFAULT_SCAN_INTERVAL = 120
+UPDATE_INTERVAL = timedelta(seconds=DEFAULT_SCAN_INTERVAL)
 MIN_SCAN_INTERVAL = 30
 MAX_SCAN_INTERVAL = 3600
 

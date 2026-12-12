@@ -8,7 +8,7 @@ from homeassistant.components.event import EventEntity
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from . import ProtrackConfigEntry, ProtrackCoordinator
+from .coordinator import ProtrackConfigEntry, ProtrackCoordinator
 from .const import ALARM_TYPES
 from .entity import ProtrackEntity, timestamp
 
