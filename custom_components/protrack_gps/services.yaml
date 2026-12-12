@@ -1,0 +1,32 @@
+send_command:
+  fields:
+    device_id:
+      required: true
+      selector:
+        device:
+          integration: protrack_gps
+    command:
+      required: true
+      selector:
+        select:
+          options:
+            - label: "Lock door (LOCKDOOR)"
+              value: "LOCKDOOR"
+            - label: "Unlock door (UNLOCKDOOR)"
+              value: "UNLOCKDOOR"
+            - label: "Stop engine / Cut fuel (RELAY,1)"
+              value: "RELAY,1"
+            - label: "Restore engine / Fuel (RELAY,0)"
+              value: "RELAY,0"
+            - label: "Reset tracker (RESET)"
+              value: "RESET"
+            - label: "Set mileage (SET_MILEAGE)"
+              value: "SET_MILEAGE"
+    mileage:
+      required: false
+      selector:
+        number:
+          min: 0
+          max: 9999999
+          mode: box
+          unit_of_measurement: km

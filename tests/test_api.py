@@ -30,7 +30,7 @@ def test_md5_lowercase() -> None:
 async def test_authorize_and_devices() -> None:
     """Verify authorization caches token and fetches device list."""
     session = MagicMock()
-    session.get = MagicMock(
+    session.request = MagicMock(
         side_effect=[
             _mock_response(200, {"code": 0, "record": {"access_token": "tok123", "expires_in": 7200}}),
             _mock_response(
@@ -61,7 +61,7 @@ async def test_authorize_and_devices() -> None:
 async def test_auth_error_flags() -> None:
     """Verify auth error codes set is_auth_error=True."""
     session = MagicMock()
-    session.get = MagicMock(
+    session.request = MagicMock(
         return_value=_mock_response(200, {"code": 20001, "message": "Account or password error"})
     )
 
@@ -76,7 +76,7 @@ async def test_auth_error_flags() -> None:
 async def test_rate_limit_10009_sets_cooldown() -> None:
     """Verify API error 10009 triggers rate-limit cooldown."""
     session = MagicMock()
-    session.get = MagicMock(
+    session.request = MagicMock(
         return_value=_mock_response(200, {"code": 10009, "message": "Request is too frequency"})
     )
 
@@ -92,3 +92,42 @@ async def test_rate_limit_10009_sets_cooldown() -> None:
     with pytest.raises(APIError) as cooldown_exc:
         await client.track(["123456789012345"])
     assert "cooldown" in str(cooldown_exc.value)
+
+
+async def test_send_and_query_command() -> None:
+    """Verify command/send and command/query flow."""
+    session = MagicMock()
+    session.request = MagicMock(
+        side_effect=[
+            _mock_response(200, {"code": 0, "record": {"commandid": "1B454"}}),
+            _mock_response(200, {"code": 0, "record": {"commandstatus": 1, "response": "OK"}}),
+        ]
+    )
+
+    client = ProtrackClient(session, "demo", md5("secret"))
+    client.token = "tok123"
+    client.refresh_at = 10**12
+
+    result = await client.send_and_wait_command("123456789012345", "LOCKDOOR", timeout=2)
+    assert result["commandid"] == "1B454"
+    assert result["commandstatus"] == 1
+    assert result["response"] == "OK"
+
+
+async def test_alarms_fetch() -> None:
+    """Verify alarm/list2 returns list of alarm dicts."""
+    session = MagicMock()
+    session.request = MagicMock(
+        return_value=_mock_response(
+            200,
+            {"code": 0, "record": [{"alarmtype": 7, "speed": 130, "gpstime": 1700000000}]},
+        )
+    )
+
+    client = ProtrackClient(session, "demo", md5("secret"))
+    client.token = "tok123"
+    client.refresh_at = 10**12
+
+    rows = await client.alarms("123456789012345", 1699999900, 1700000100)
+    assert len(rows) == 1
+    assert rows[0]["alarmtype"] == 7

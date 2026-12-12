@@ -29,8 +29,7 @@
       "permission_denied": "Open API permission denied. Ask your GPS tracker supplier to enable Protrack Open API access.",
       "account_blocked": "This Protrack account is blocked.",
       "cannot_connect": "Unable to connect to Protrack or the API returned an error.",
-      "select_devices": "Select at least one tracker.",
-      "unknown": "Unexpected error occurred."
+      "select_devices": "Select at least one tracker."
     },
     "abort": {
       "already_configured": "Account is already configured.",
@@ -42,33 +41,66 @@
     "step": {
       "init": {
         "title": "Protrack GPS options",
-        "description": "Select the GPS trackers to monitor.",
+        "description": "Configure polling interval and tracked devices.",
         "data": {
+          "scan_interval": "Polling interval (seconds)",
           "devices": "GPS trackers"
         }
       }
     },
     "error": {
-      "invalid_auth": "Invalid account or password.",
-      "permission_denied": "Open API permission denied. Ask your GPS tracker supplier to enable Protrack Open API access.",
-      "account_blocked": "This Protrack account is blocked.",
       "select_devices": "Select at least one tracker."
     }
   },
   "issues": {
-    "tracker_expired": {
-      "title": "Protrack GPS tracker expired ({device})",
-      "description": "Tracker **{device}** (…{imei_last4}) is reported as expired by Protrack 365. Live telemetry is paused until its service subscription is renewed."
+    "device_expired": {
+      "title": "Protrack tracker {name} ({imei_tail}) is expired",
+      "description": "Protrack reports that tracker {name} (…{imei_tail}) has an expired platform subscription. Renew the subscription with your supplier to resume live tracking."
     },
-    "tracker_blocked": {
-      "title": "Protrack GPS tracker blocked ({device})",
-      "description": "Tracker **{device}** (…{imei_last4}) is currently blocked by Protrack 365. Contact your GPS tracker supplier to restore access."
+    "device_blocked": {
+      "title": "Protrack tracker {name} ({imei_tail}) is blocked",
+      "description": "Protrack reports that tracker {name} (…{imei_tail}) is currently blocked. Contact your GPS tracker supplier for assistance."
+    }
+  },
+  "services": {
+    "send_command": {
+      "name": "Send command",
+      "description": "Send a remote command to a Protrack GPS tracker and wait briefly for its response.",
+      "fields": {
+        "device_id": {
+          "name": "Tracker device",
+          "description": "The Protrack GPS device to send the command to."
+        },
+        "command": {
+          "name": "Command",
+          "description": "The Protrack remote command to execute."
+        },
+        "mileage": {
+          "name": "Mileage",
+          "description": "Odometer value in kilometers (required only for SET_MILEAGE)."
+        }
+      }
     }
   },
   "entity": {
     "device_tracker": {
       "location": {
         "name": "Location"
+      }
+    },
+    "button": {
+      "reset": {
+        "name": "Reset tracker"
+      }
+    },
+    "lock": {
+      "door_lock": {
+        "name": "Door lock"
+      }
+    },
+    "event": {
+      "alarm": {
+        "name": "Alarm"
       }
     },
     "sensor": {
@@ -97,6 +129,9 @@
       "todaymileage": {
         "name": "Daily mileage"
       },
+      "acctime": {
+        "name": "Ignition duration"
+      },
       "hearttime": {
         "name": "Last communication"
       },
@@ -108,6 +143,9 @@
       },
       "fuel": {
         "name": "Fuel"
+      },
+      "driver": {
+        "name": "RFID driver"
       }
     },
     "binary_sensor": {

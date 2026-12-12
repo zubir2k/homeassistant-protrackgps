@@ -19,16 +19,15 @@ from homeassistant.const import (
     UnitOfLength,
     UnitOfSpeed,
     UnitOfTemperature,
+    UnitOfTime,
     UnitOfVolume,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from . import ProtrackConfigEntry, ProtrackCoordinator
 from .const import STATUS_MAP, STATUS_NORMAL
-from .coordinator import ProtrackConfigEntry, ProtrackCoordinator
 from .entity import ProtrackEntity, number, timestamp
-
-PARALLEL_UPDATES = 0
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -87,6 +86,15 @@ SENSORS: tuple[ProtrackSensorDescription, ...] = (
         state_class=SensorStateClass.TOTAL,
     ),
     ProtrackSensorDescription(
+        key="acctime",
+        translation_key="acctime",
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        live=True,
+    ),
+    ProtrackSensorDescription(
         key="hearttime",
         translation_key="hearttime",
         device_class=SensorDeviceClass.TIMESTAMP,
@@ -110,9 +118,14 @@ SENSORS: tuple[ProtrackSensorDescription, ...] = (
         key="fuel",
         translation_key="fuel",
         native_unit_of_measurement=UnitOfVolume.LITERS,
-        device_class=SensorDeviceClass.VOLUME_STORAGE,
+        device_class=SensorDeviceClass.VOLUME,
         state_class=SensorStateClass.MEASUREMENT,
         live=True,
+    ),
+    ProtrackSensorDescription(
+        key="driver",
+        translation_key="driver",
+        entity_category=EntityCategory.DIAGNOSTIC,
     ),
 )
 
@@ -171,6 +184,10 @@ class ProtrackSensor(ProtrackEntity, SensorEntity):
             return timestamp(val)
         if key == "temperature":
             return number(val[0]) if isinstance(val, list) and val else None
+        if key == "driver":
+            if isinstance(val, dict) and (val.get("name") or val.get("id")):
+                return str(val.get("name") or val.get("id"))
+            return None
 
         n = number(val)
         if n is None or n < 0:

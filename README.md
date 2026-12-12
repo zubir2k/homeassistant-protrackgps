@@ -1,4 +1,4 @@
-![Protrack GPS](custom_components/protrack_gps/brand/logo@2x.png)
+![Protrack GPS](custom_components/protrack_gps/brand/logo.png)
 
 [![GitHub Repo stars](https://img.shields.io/github/stars/zubir2k/homeassistant-protrackgps?style=social)](https://github.com/zubir2k/homeassistant-protrackgps/stargazers)
 [![hacs_badge](https://img.shields.io/badge/HACS-Integration-41BDF5.svg)](https://github.com/hacs/integration)
@@ -12,19 +12,22 @@
 > [!Important]
 > **Prerequisites:** This integration uses the official **Protrack Open API**. If you normally log in via the Protrack mobile app, you must first ask your GPS tracker supplier/distributor to enable **Open API** access on your account.
 
-Track your vehicles and GPS devices from **Protrack 365** directly inside Home Assistant with real-time location, telemetry sensors, and status binary sensors.
+Track and control your vehicles and GPS devices from **Protrack 365** directly inside Home Assistant with real-time location, telemetry sensors, alarm events, and remote commands.
 
 ## Features
 
-- **Device Tracker (`device_tracker`)**: Live GPS coordinates (`latitude`, `longitude`), `course`, `gps_fix_time`, and `gps_status` attributes with native Home Assistant Map & Person integration (polled every 2 minutes).
+- **Device Tracker (`device_tracker`)**: Live GPS coordinates (`latitude`, `longitude`), `course`, `gps_fix_time`, and `gps_status` attributes with native Home Assistant Map & Person integration.
 - **Telemetry Sensors (`sensor`)**:
   - Speed (`km/h`), Total Mileage (`km`), Daily Mileage (`km`), Temperature (`°C`), Fuel (`L`)
-  - Diagnostics: GPS Status, GPS Battery (`%`), External Voltage (`V`), Last Communication, Last GPS Fix
+  - Diagnostics: GPS Status, GPS Battery (`%`), External Voltage (`V`), Ignition Duration (`s`), RFID Driver, Last Communication, Last GPS Fix
 - **Binary Sensors (`binary_sensor`)**:
   - Ignition (`accstatus`), Door (`doorstatus`), Fuel Supply (`oilpowerstatus`), Defence / Armed (`defencestatus`)
   - Diagnostics: GPS Online (`online`), Charging (`chargestatus`)
-- **Tracker Management**: Add or remove tracked devices anytime from **Configure** without re-adding the integration (unchecked devices are cleaned up automatically).
-- **Reauthentication, Repairs & Diagnostics**: Automatic reauth prompt on credential errors, Integration Health Repair alerts for expired/blocked trackers, plus PII/IMEI-redacted diagnostics export.
+- **Alarm Events (`event`)**: Native Home Assistant `EventEntity` triggers for 51 Protrack alarm types (SOS, vibration, speeding, geofence in/out, collision, jamming, engine on/off, door open/close, etc.).
+- **Remote Control (`lock`, `button`, & `protrack_gps.send_command`)**:
+  - Door lock (`LOCKDOOR` / `UNLOCKDOOR`) and tracker restart (`RESET`) entities
+  - `protrack_gps.send_command` action for `RELAY,1` (stop engine), `RELAY,0` (restore engine), `SET_MILEAGE`, `LOCKDOOR`, `UNLOCKDOOR`, and `RESET` with command response polling
+- **Integration Health & Options**: Automatic Repair warnings when a tracker subscription expires or is blocked, Reauth flow, PII/IMEI-redacted diagnostics, and configurable polling interval (`30s`–`3600s`, default `120s`).
 - **Multilingual**: Full English (`en`) and Bahasa Melayu (`ms`) UI and entity translations.
 
 ## Installation
@@ -52,15 +55,30 @@ Track your vehicles and GPS devices from **Protrack 365** directly inside Home A
 3. Enter your **Protrack Open API** username and password.
 4. Select the GPS trackers you want to monitor and click **Submit**.
 
-## Example Automation
+## Example Automations
+
+```yaml
+alias: Notify on Protrack SOS or Vibration Alarm
+trigger:
+  - platform: state
+    entity_id: event.my_car_alarm
+condition:
+  - condition: template
+    value_template: "{{ trigger.to_state.attributes.event_type in ['sos', 'vibration', 'collision'] }}"
+action:
+  - action: notify.mobile_app_phone
+    data:
+      title: "Protrack Alert: {{ trigger.to_state.attributes.event_type }}"
+      message: "Speed: {{ trigger.to_state.attributes.speed }} km/h"
+```
 
 ```yaml
 alias: Notify when vehicle ignition turns on
-triggers:
-  - trigger: state
+trigger:
+  - platform: state
     entity_id: binary_sensor.my_car_ignition
     to: "on"
-actions:
+action:
   - action: notify.mobile_app_phone
     data:
       title: "Vehicle Started"
