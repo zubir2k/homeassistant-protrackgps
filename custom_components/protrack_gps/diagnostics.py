@@ -33,7 +33,7 @@ async def async_get_config_entry_diagnostics(
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry with sensitive fields redacted."""
     coordinator = entry.runtime_data
-    redacted_data = {
+    trackers = {
         f"tracker_{idx}": async_redact_data(row, TO_REDACT)
         for idx, row in enumerate((coordinator.data or {}).values(), start=1)
     }
@@ -45,6 +45,7 @@ async def async_get_config_entry_diagnostics(
         },
         "coordinator": {
             "last_update_success": coordinator.last_update_success,
-            "data": redacted_data,
+            "configured_device_count": len(coordinator.devices),
+            "trackers": trackers,
         },
     }
