@@ -14,6 +14,8 @@ from .api import APIError
 from .const import CMD_LOCK_DOOR, CMD_UNLOCK_DOOR, STATUS_NORMAL
 from .entity import ProtrackEntity, number
 
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(
     hass: HomeAssistant,

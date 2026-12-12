@@ -13,6 +13,8 @@ from .api import APIError
 from .const import CMD_RESET
 from .entity import ProtrackEntity
 
+PARALLEL_UPDATES = 0
+
 
 async def async_setup_entry(
     hass: HomeAssistant,

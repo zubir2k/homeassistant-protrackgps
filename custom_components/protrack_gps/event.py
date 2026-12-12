@@ -13,6 +13,7 @@ from .const import ALARM_TYPES
 from .entity import ProtrackEntity, timestamp
 
 EVENT_TYPES = [*ALARM_TYPES.values(), "unknown"]
+PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
