@@ -1,4 +1,4 @@
-![Protrack GPS](custom_components/protrack_gps/brand/logo.png)
+![Protrack GPS](custom_components/protrack_gps/brand/logo@2x.png)
 
 [![GitHub Repo stars](https://img.shields.io/github/stars/zubir2k/homeassistant-protrackgps?style=social)](https://github.com/zubir2k/homeassistant-protrackgps/stargazers)
 [![hacs_badge](https://img.shields.io/badge/HACS-Integration-41BDF5.svg)](https://github.com/hacs/integration)
@@ -59,13 +59,13 @@ Track and control your vehicles and GPS devices from **Protrack 365** directly i
 
 ```yaml
 alias: Notify on Protrack SOS or Vibration Alarm
-trigger:
-  - platform: state
+triggers:
+  - trigger: state
     entity_id: event.my_car_alarm
-condition:
+conditions:
   - condition: template
     value_template: "{{ trigger.to_state.attributes.event_type in ['sos', 'vibration', 'collision'] }}"
-action:
+actions:
   - action: notify.mobile_app_phone
     data:
       title: "Protrack Alert: {{ trigger.to_state.attributes.event_type }}"
@@ -74,11 +74,11 @@ action:
 
 ```yaml
 alias: Notify when vehicle ignition turns on
-trigger:
-  - platform: state
+triggers:
+  - trigger: state
     entity_id: binary_sensor.my_car_ignition
     to: "on"
-action:
+actions:
   - action: notify.mobile_app_phone
     data:
       title: "Vehicle Started"
