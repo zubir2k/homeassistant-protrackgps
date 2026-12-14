@@ -1,4 +1,4 @@
-![Protrack GPS](custom_components/protrack_gps/brand/logo@2x.png)
+![Protrack GPS](custom_components/protrack_gps/brand/logo.png)
 
 [![GitHub Repo stars](https://img.shields.io/github/stars/zubir2k/homeassistant-protrackgps?style=social)](https://github.com/zubir2k/homeassistant-protrackgps/stargazers)
 [![hacs_badge](https://img.shields.io/badge/HACS-Integration-41BDF5.svg)](https://github.com/hacs/integration)
