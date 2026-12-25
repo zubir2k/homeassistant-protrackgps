@@ -1,10 +1,10 @@
 ![Protrack GPS](custom_components/protrack_gps/brand/logo.png)
 
-[![GitHub Repo stars](https://img.shields.io/github/stars/zubir2k/homeassistant-protrackgps?style=social)](https://github.com/zubir2k/homeassistant-protrackgps/stargazers)
-[![hacs_badge](https://img.shields.io/badge/HACS-Integration-41BDF5.svg)](https://github.com/hacs/integration)
-![GitHub all releases](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=Download%20Count&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.protrack_gps.total)
-[![Buy](https://img.shields.io/badge/Belanja-Coffee-yellow.svg)](https://zubirco.de/buymecoffee)
-[![GitHub Release](https://img.shields.io/github/release/zubir2k/homeassistant-protrackgps.svg)](https://github.com/zubir2k/homeassistant-protrackgps/releases/)
+[![GitHub Repo stars](https://raw.githubusercontent.com/zubir2k/homeassistant-protrackgps/badges/stars.svg)](https://github.com/zubir2k/homeassistant-protrackgps/stargazers)
+[![hacs_badge](https://raw.githubusercontent.com/zubir2k/homeassistant-protrackgps/badges/hacs-integration.svg)](https://github.com/hacs/integration)
+[![Download Count](https://raw.githubusercontent.com/zubir2k/homeassistant-protrackgps/badges/installs.svg)](https://analytics.home-assistant.io/)
+[![Buy](https://raw.githubusercontent.com/zubir2k/homeassistant-protrackgps/badges/belanja-coffee.svg)](https://zubirco.de/buymecoffee)
+[![GitHub Release](https://raw.githubusercontent.com/zubir2k/homeassistant-protrackgps/badges/release.svg)](https://github.com/zubir2k/homeassistant-protrackgps/releases/)
 
 > [!Note]
 > Requires Home Assistant 2024.11 or newer. On Home Assistant 2026.11+ it installs from **Settings > Marketplace**.
