@@ -163,10 +163,10 @@ async def test_reauth_flow(hass, sample_devices) -> None:
     assert entry.data[CONF_PASSWORD_HASH] == md5("newpass")
 
 
-async def test_options_flow_manages_devices_without_scan_interval(
+async def test_options_flow_manages_devices_and_scan_interval(
     hass, sample_devices
 ) -> None:
-    """Options flow exposes device selection only (no scan_interval) and updates devices."""
+    """Options flow exposes device selection and scan_interval and updates entry."""
     entry = MockConfigEntry(
         domain=DOMAIN,
         unique_id="demouser",
@@ -183,7 +183,7 @@ async def test_options_flow_manages_devices_without_scan_interval(
         result = await hass.config_entries.options.async_init(entry.entry_id)
 
     assert result["type"] is FlowResultType.FORM
-    assert "scan_interval" not in result["data_schema"].schema
+    assert "scan_interval" in result["data_schema"].schema
 
     with (
         patch("custom_components.protrack_gps.config_flow.ProtrackClient") as mock_cls,
@@ -192,8 +192,9 @@ async def test_options_flow_manages_devices_without_scan_interval(
         mock_cls.return_value.devices = AsyncMock(return_value=sample_devices)
         result2 = await hass.config_entries.options.async_configure(
             result["flow_id"],
-            {CONF_DEVICES: [SAMPLE_IMEI_1, SAMPLE_IMEI_2]},
+            {CONF_DEVICES: [SAMPLE_IMEI_1, SAMPLE_IMEI_2], "scan_interval": 60},
         )
 
     assert result2["type"] is FlowResultType.CREATE_ENTRY
+    assert result2["data"] == {"scan_interval": 60}
     assert set(entry.data[CONF_DEVICES]) == {SAMPLE_IMEI_1, SAMPLE_IMEI_2}
