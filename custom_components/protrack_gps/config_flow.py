@@ -24,7 +24,11 @@ from .const import (
     CONF_ACCOUNT,
     CONF_DEVICES,
     CONF_PASSWORD_HASH,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    MAX_SCAN_INTERVAL,
+    MIN_SCAN_INTERVAL,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -240,11 +244,27 @@ class ProtrackOptionsFlow(OptionsFlow):
                 self.hass.config_entries.async_update_entry(
                     self.config_entry, data=new_data
                 )
-                return self.async_create_entry(title="", data={})
+                scan_interval = int(
+                    user_input.get(
+                        CONF_SCAN_INTERVAL,
+                        self.config_entry.options.get(
+                            CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+                        ),
+                    )
+                )
+                return self.async_create_entry(
+                    title="",
+                    data={CONF_SCAN_INTERVAL: scan_interval},
+                )
 
         default_selected = [
             imei for imei in current_devices if imei in available_devices
         ]
+        current_interval = int(
+            self.config_entry.options.get(
+                CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL
+            )
+        )
 
         return self.async_show_form(
             step_id="init",
@@ -256,6 +276,17 @@ class ProtrackOptionsFlow(OptionsFlow):
                         selector.SelectSelectorConfig(
                             options=_device_choices(available_devices),
                             multiple=True,
+                        )
+                    ),
+                    vol.Required(
+                        CONF_SCAN_INTERVAL, default=current_interval
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=MIN_SCAN_INTERVAL,
+                            max=MAX_SCAN_INTERVAL,
+                            step=1,
+                            unit_of_measurement="s",
+                            mode=selector.NumberSelectorMode.BOX,
                         )
                     ),
                 }

@@ -130,6 +130,7 @@ class ProtrackCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
 
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
         """Fetch latest telemetry and alarms for configured trackers."""
+        self.latest_alarms = {}
         if not self.devices:
             return {}
         try:

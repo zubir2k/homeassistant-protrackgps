@@ -43,32 +43,26 @@ class ProtrackDoorLock(ProtrackEntity, LockEntity):
 
     @property
     def is_locked(self) -> bool | None:
-        """Return True if the door is closed/locked, False if open, None if unsupported."""
-        if number(self.row.get("datastatus")) != STATUS_NORMAL:
-            return None
-        door = number(self.row.get("doorstatus"))
-        if door == 0:
-            return True
-        if door == 1:
-            return False
+        """Return None because Protrack API does not report lock state."""
         return None
+
+    async def _async_send_lock_command(self, command: str) -> None:
+        """Send a lock/unlock command and require tracker acknowledgment."""
+        try:
+            result = await self.coordinator.client.send_and_wait_command(
+                self.imei, command
+            )
+        except APIError as err:
+            raise HomeAssistantError(str(err)) from err
+        if result.get("commandstatus") != 1:
+            msg = result.get("response") or f"Command {command} was not acknowledged by tracker"
+            raise HomeAssistantError(str(msg))
+        await self.coordinator.async_request_refresh()
 
     async def async_lock(self, **kwargs: Any) -> None:
         """Send LOCKDOOR command to the tracker."""
-        try:
-            await self.coordinator.client.send_and_wait_command(
-                self.imei, CMD_LOCK_DOOR
-            )
-        except APIError as err:
-            raise HomeAssistantError(str(err)) from err
-        await self.coordinator.async_request_refresh()
+        await self._async_send_lock_command(CMD_LOCK_DOOR)
 
     async def async_unlock(self, **kwargs: Any) -> None:
         """Send UNLOCKDOOR command to the tracker."""
-        try:
-            await self.coordinator.client.send_and_wait_command(
-                self.imei, CMD_UNLOCK_DOOR
-            )
-        except APIError as err:
-            raise HomeAssistantError(str(err)) from err
-        await self.coordinator.async_request_refresh()
+        await self._async_send_lock_command(CMD_UNLOCK_DOOR)

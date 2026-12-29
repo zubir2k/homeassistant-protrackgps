@@ -7,7 +7,7 @@ from datetime import timedelta
 from homeassistant.const import Platform
 
 DOMAIN = "protrack_gps"
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,

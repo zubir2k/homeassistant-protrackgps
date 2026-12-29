@@ -43,7 +43,7 @@ Track and control your vehicles and GPS devices from **Protrack 365** directly i
 ### Manual Installation
 
 1. Download the latest `protrack_gps.zip` from [Releases](https://github.com/zubir2k/homeassistant-protrackgps/releases).
-2. Extract `custom_components/protrack_gps` into your Home Assistant `config/custom_components/` directory.
+2. Extract the contents of `protrack_gps.zip` into your Home Assistant `config/custom_components/protrack_gps/` directory.
 3. Restart Home Assistant.
 
 ## Setup
